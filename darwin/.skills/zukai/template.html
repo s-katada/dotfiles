@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>図解タイトル</title>
+<style>
+  /* ===== 色とフォント（ここは基本そのまま使う） ===== */
+  :root {
+    --bg: #f5f6f8;          /* ページ背景（PNG の余白色にもなる） */
+    --card: #ffffff;
+    --border: #dfe2e7;
+    --text: #1d2129;
+    --muted: #5c6370;
+    --ink: #1f2430;         /* 結論バッジ・番号丸 */
+    --ok: #2e7d32;          /* うまくいく側・正しい要素 */
+    --ng: #d32f2f;          /* 失敗する側・問題の要素 */
+    --accent: #2f5bd3;      /* センサーや入力など「主役」 */
+    --warn: #b8560f;        /* しきい値・境界線 */
+    --fill-a: #f7efd9;      /* 物体の塗り（薄） */
+    --fill-b: #f8e49c;      /* 物体の塗り（濃） */
+    --shade: #e8e9ee;       /* 影・見えない領域 */
+    --mono: "SF Mono", Menlo, "Noto Sans Mono CJK JP", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); }
+  body {
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", sans-serif;
+    color: var(--text);
+    font-size: 17px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page { width: 1520px; margin: 0 auto; padding: 32px 0 40px; }
+  code { font-family: var(--mono); font-size: 0.88em; background: #eef0f3; padding: 1px 5px; border-radius: 4px; }
+  b, strong { font-weight: 700; }
+
+  /* ===== 見出しまわり ===== */
+  h1 { font-size: 36px; line-height: 1.35; margin: 0 0 18px; letter-spacing: 0.01em; }
+  .lead { margin: 0 0 10px; font-size: 18px; }
+  .badge {
+    display: inline-block; background: var(--ink); color: #fff;
+    font-weight: 700; font-size: 22px; padding: 6px 18px; border-radius: 8px;
+    margin-right: 14px; vertical-align: middle;
+  }
+  .sources { font-size: 13.5px; color: var(--muted); margin: 0 0 26px; }
+
+  /* ===== パネル（番号付きセクション） ===== */
+  .panel {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 22px 26px 24px; margin-bottom: 22px;
+  }
+  .panel h2 { font-size: 21px; margin: 0 0 16px; display: flex; align-items: center; gap: 10px; }
+  .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--ink); color: #fff; font-size: 16px; flex: none;
+  }
+  .row { display: grid; gap: 22px; grid-template-columns: 1fr 1fr; margin-bottom: 22px; }
+  .row > .panel { margin-bottom: 0; }
+  .row.three { grid-template-columns: 1fr 1fr 1fr; }
+  .caption { margin: 12px 0 0; font-size: 16px; }
+  .ok { color: var(--ok); }
+  .ng { color: var(--ng); }
+
+  /* ===== 処理の流れ（箱 → 箱 → 箱） ===== */
+  .flow { display: flex; align-items: stretch; gap: 0; }
+  .flow .step {
+    flex: 1; border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 16px; background: #fafbfc; font-size: 15px; line-height: 1.6;
+  }
+  .flow .step b { display: block; font-size: 16.5px; margin-bottom: 4px; }
+  .flow .arrow { flex: none; width: 46px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 24px; }
+
+  /* ===== 比較表・要点リスト ===== */
+  table.cmp { width: 100%; border-collapse: collapse; font-size: 15.5px; }
+  table.cmp th, table.cmp td { border-bottom: 1px solid var(--border); padding: 9px 12px; text-align: left; vertical-align: top; }
+  table.cmp th { background: #f2f4f7; font-weight: 700; }
+  ul.points { margin: 0; padding-left: 1.3em; }
+  ul.points li { margin: 4px 0; }
+
+  /* ===== SVG 図の共通スタイル ===== */
+  svg.fig { display: block; width: 100%; height: auto; }
+  svg.fig text { font-family: inherit; font-size: 15px; fill: var(--text); }
+  svg.fig .label-muted { fill: var(--muted); }
+  svg.fig .label-ok { fill: var(--ok); font-weight: 700; }
+  svg.fig .label-ng { fill: var(--ng); font-weight: 700; }
+  svg.fig .label-accent { fill: var(--accent); font-weight: 700; }
+  svg.fig .label-warn { fill: var(--warn); font-weight: 700; }
+  svg.fig .ray { stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 5 4; fill: none; }
+  svg.fig .threshold { stroke: var(--warn); stroke-width: 2; stroke-dasharray: 8 6; }
+  svg.fig .ground { stroke: #2b2f36; stroke-width: 2.5; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ===== 1. タイトル（問いの形にすると伝わりやすい） ===== -->
+  <h1>〇〇すると、△△になってしまうのはなぜか</h1>
+
+  <!-- ===== 2. 結論を一言でバッジに、続けて 2〜3 文で要約 ===== -->
+  <p class="lead">
+    <span class="badge">結論を一言で</span>
+    要約の文。<b>いちばん大事なところは太字</b>にする。変わったこと／変わっていないことをはっきり書く。
+  </p>
+
+  <!-- ===== 3. 根拠（読んだファイル・関数・ログ・日時など） ===== -->
+  <p class="sources">根拠: <code>path/to/file.py</code> の <code>func_name</code>・ログ 11/19 12:36 など</p>
+
+  <!-- ===== 4. 仕組み・処理の流れ ===== -->
+  <section class="panel">
+    <h2><span class="num">1</span>処理がやっていること</h2>
+    <div class="flow">
+      <div class="step"><b>ステップ 1</b>短い説明。</div>
+      <div class="arrow">→</div>
+      <div class="step"><b>ステップ 2</b>短い説明。<code>param = 1</code></div>
+      <div class="arrow">→</div>
+      <div class="step"><b>ステップ 3</b>短い説明。</div>
+    </div>
+  </section>
+
+  <!-- ===== 5. 比較の図（うまくいく場合 / 失敗する場合 を左右に並べる） ===== -->
+  <div class="row">
+    <section class="panel">
+      <h2><span class="num">2</span>うまくいくとき → <span class="ok">成功</span></h2>
+      <svg class="fig" viewBox="0 0 700 360" xmlns="http://www.w3.org/2000/svg">
+        <!-- 図の例: 地面・しきい値・主役・対象物 -->
+        <line class="ground" x1="20" y1="300" x2="680" y2="300"/>
+        <line class="threshold" x1="20" y1="270" x2="680" y2="270"/>
+        <text class="label-warn" x="420" y="262">しきい値の説明</text>
+        <rect x="60" y="250" width="22" height="14" fill="var(--accent)"/>
+        <text class="label-accent" x="40" y="238">主役</text>
+        <rect x="260" y="120" width="140" height="180" fill="var(--fill-a)" stroke="#c9b27a"/>
+        <rect x="252" y="120" width="8" height="180" fill="var(--ok)"/>
+        <line class="ray" x1="82" y1="257" x2="252" y2="140"/>
+        <text class="label-ok" x="150" y="130">選ばれる面 ✓</text>
+      </svg>
+      <p class="caption">図の下に 1〜2 文で「なぜこうなるか」。<b>結論に直結する一文は太字</b>。</p>
+    </section>
+    <section class="panel">
+      <h2><span class="num">3</span>失敗するとき → <span class="ng">失敗</span></h2>
+      <svg class="fig" viewBox="0 0 700 360" xmlns="http://www.w3.org/2000/svg">
+        <line class="ground" x1="20" y1="300" x2="680" y2="300"/>
+        <line class="threshold" x1="20" y1="270" x2="680" y2="270"/>
+        <rect x="60" y="250" width="22" height="14" fill="var(--accent)"/>
+        <text class="label-accent" x="40" y="238">主役</text>
+        <rect x="260" y="250" width="140" height="50" fill="var(--fill-a)" stroke="#c9b27a"/>
+        <rect x="560" y="60" width="16" height="240" fill="var(--ng)"/>
+        <line class="ray" x1="82" y1="257" x2="560" y2="70"/>
+        <text class="label-ng" x="590" y="80">選ばれる面 ✗</text>
+      </svg>
+      <p class="caption">失敗側の説明。<b>何が違うせいで失敗するのか</b>を書く。</p>
+    </section>
+  </div>
+
+  <!-- ===== 6. （必要なら）対策・次の一手 ===== -->
+  <section class="panel">
+    <h2><span class="num">4</span>どうすれば直るか</h2>
+    <table class="cmp">
+      <tr><th>案</th><th>やること</th><th>効き目</th><th>副作用</th></tr>
+      <tr><td>A</td><td>…</td><td>…</td><td>…</td></tr>
+    </table>
+  </section>
+
+</div>
+</body>
+</html>
