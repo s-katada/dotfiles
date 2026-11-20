@@ -254,11 +254,16 @@ in
   home.file.".claude/skills/hunk-review".source    = link ".skills/hunk-review";
   home.file.".claude/skills/pr-create".source      = link ".skills/pr-create";
   home.file.".claude/skills/review-fix-loop".source = link ".skills/review-fix-loop";
+  home.file.".claude/skills/zukai".source          = link ".skills/zukai";
+  # Codex / Gemini: 全エージェント共通で使いたいスキル
+  home.file.".codex/skills/zukai".source           = link ".skills/zukai";
+  home.file.".gemini/skills/zukai".source          = link ".skills/zukai";
 
   # Cursor: アプリ管理の ~/.cursor へ個別リンク（skills / グローバル rules）
   home.file.".cursor/skills/hunk-review".source    = link ".skills/hunk-review";
   home.file.".cursor/skills/pr-create".source      = link ".skills/pr-create";
   home.file.".cursor/skills/review-fix-loop".source = link ".skills/review-fix-loop";
+  home.file.".cursor/skills/zukai".source          = link ".skills/zukai";
   home.file.".cursor/rules/atomic-commits.mdc".source = link ".cursor/rules/atomic-commits.mdc";
   home.file.".config/cursor/sync-user-rules.sh".source = link ".config/cursor/sync-user-rules.sh";
 
