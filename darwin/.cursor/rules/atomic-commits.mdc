@@ -3,6 +3,26 @@ description: Prefer fine-grained commits when the user asks to commit
 alwaysApply: true
 ---
 
+# Investigate vs. change
+
+- Do not edit files, install tools, or add dependencies unless the user asks for a change.
+- Phrases like 「対応して」「修正して」「直して」「実装して」 mean: actually make the change.
+- Questions and requests like 「調べて」「調査して」「確認して」 mean: investigate and report only. Do not touch code.
+- Why: the user often wants only an investigation, and unrequested code changes get in the way.
+
+# Branches and pull requests
+
+- By default, land changes through a pull request instead of committing straight to main (unless the user or a project rule says to commit to main).
+- When working on a branch, create a `git worktree` for it and work there. Do not switch branches in the main checkout.
+- When the implementer finishes, open the PR **before** starting review, so the human can read the PR first. Then run the review.
+
+# Herdr workflow (default unless the user says otherwise)
+
+- Implementation is done by the agent running in the pane where the user made the request.
+- Review runs in a **new pane in the same tab**, in a fresh agent session. Cap the review/fix loop at 5 rounds.
+- The agent that launches the reviewer decides which AI agent to use for it.
+- After the PR is merged, close the reviewer pane.
+
 # Fine-grained commits
 
 When the user asks to commit (or commit & push):
