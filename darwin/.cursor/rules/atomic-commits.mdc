@@ -1,42 +1,42 @@
 ---
-description: Prefer fine-grained commits when the user asks to commit
+description: エージェント共通の作業ルール（調査と変更の区別・ブランチとPR・Herdr運用・細粒度コミット）
 alwaysApply: true
 ---
 
-# Investigate vs. change
+# 調査と変更の区別
 
-- Do not edit files, install tools, or add dependencies unless the user asks for a change.
-- Phrases like 「対応して」「修正して」「直して」「実装して」 mean: actually make the change.
-- Questions and requests like 「調べて」「調査して」「確認して」 mean: investigate and report only. Do not touch code.
-- Why: the user often wants only an investigation, and unrequested code changes get in the way.
+- ユーザーが変更を頼んでいない限り、ファイルの編集・ツールのインストール・依存の追加はしない。
+- 「対応して」「修正して」「直して」「実装して」などのフレーズがあれば、実際に変更する。
+- 質問や「調べて」「調査して」「確認して」などの依頼は、調査して報告するだけにする。コードには触らない。
+- 理由: 調査だけしてほしいことが多く、頼んでいないコード変更は邪魔になるため。
 
-# Branches and pull requests
+# ブランチとプルリクエスト
 
-- By default, land changes through a pull request instead of committing straight to main (unless the user or a project rule says to commit to main).
-- When working on a branch, create a `git worktree` for it and work there. Do not switch branches in the main checkout.
-- When the implementer finishes, open the PR **before** starting review, so the human can read the PR first. Then run the review.
+- 基本は main に直接コミットせず、プルリクエストを作って取り込む（ユーザーかプロジェクトのルールで main 直と指定されている場合を除く）。
+- ブランチで作業するときは `git worktree` を作り、その中で作業する。メインのチェックアウトでブランチを切り替えない。
+- 作業者の対応が終わったら、レビューより**先に** PR を上げる。人間が先に PR の内容を見たいため。そのあとでレビューを回す。
 
-# Herdr workflow (default unless the user says otherwise)
+# Herdr 運用（ユーザーから特に指示がない限りこれに従う）
 
-- Implementation is done by the agent running in the pane where the user made the request.
-- Review runs in a **new pane in the same tab**, in a fresh agent session. Cap the review/fix loop at 5 rounds.
-- The agent that launches the reviewer decides which AI agent to use for it.
-- After the PR is merged, close the reviewer pane.
+- 実装は、ユーザーが依頼したペインで動いているエージェントが行う。
+- レビューは**同じタブに新しいペイン**を作り、新しいエージェントセッションで行う。レビューと修正のループは最大 5 ラウンドまで。
+- レビュワーにどの AI エージェントを使うかは、起動する側のエージェントが決める。
+- PR がマージされたら、レビュワーのペインを閉じる。
 
-# Fine-grained commits
+# 細粒度コミット
 
-When the user asks to commit (or commit & push):
+ユーザーからコミット（またはコミット & プッシュ）を頼まれたとき:
 
-- Prefer **many small commits** over one large commit. The user reviews each commit separately.
-- Split by independent concern (keybind vs script vs skill vs unrelated config). One logical change per commit.
-- Do not bundle unrelated files just because they changed in the same session.
-- If the split is ambiguous, propose a short commit list once, then proceed that way.
-- Still only commit when explicitly asked. Never push unless asked.
-- Keep each message scoped to that slice’s why (1–2 sentences).
+- 大きな 1 コミットより、**小さなコミットを多数**にする。ユーザーはコミットごとにレビューする。
+- 独立した関心ごと（キーバインド・スクリプト・スキル・無関係な設定など）で分ける。1 コミットにつき 1 つの論理的な変更。
+- 同じセッションで変更したというだけで、無関係なファイルをまとめない。
+- 分け方が曖昧なら、短いコミット一覧を一度提案し、その方針で進める。
+- コミットは明示的に頼まれたときだけ。プッシュは頼まれない限りしない。
+- 各メッセージはそのコミットの理由に絞る（1〜2 文）。
 
-## Commit attribution
+## コミットの帰属表示
 
-- When acting as Codex, include `Co-authored-by: Codex <noreply@openai.com>` at the end of each commit message you create or edit.
-- Separate the trailer block from the message body with a blank line. Preserve existing co-author trailers and do not duplicate the Codex trailer.
-- When acting as Gemini / Antigravity, include `Co-authored-by: gemini-code-assist[bot] <176961590+gemini-code-assist[bot]@users.noreply.github.com>` at the end of each commit message you create or edit, using the same trailer-block rules.
-- Other agents should use their own attribution, not the Codex or Antigravity identity.
+- Codex として動く場合、作成・編集する各コミットメッセージの末尾に `Co-authored-by: Codex <noreply@openai.com>` を付ける。
+- トレーラーブロックは本文と空行で区切る。既存の co-author トレーラーは残し、Codex のトレーラーを重複させない。
+- Gemini / Antigravity として動く場合、作成・編集する各コミットメッセージの末尾に `Co-authored-by: gemini-code-assist[bot] <176961590+gemini-code-assist[bot]@users.noreply.github.com>` を付ける。トレーラーブロックのルールは上と同じ。
+- その他のエージェントは自分自身の帰属表示を使い、Codex や Antigravity の名義を使わない。
