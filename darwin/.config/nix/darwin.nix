@@ -50,7 +50,6 @@
       # 登録が引き継がれず「GUI にはルールが見えるのに一切効かない」状態になる。
       # greedy = true で brew 管理下に戻し、更新時に公式 pkg（デーモン登録を含む）を通す。
       { name = "karabiner-elements"; greedy = true; }
-      "lm-studio"
       "microsoft-remote-desktop"
       "obsidian"
       "orbstack"
@@ -58,7 +57,6 @@
       "slack"
       "spotify"
       "tailscale-app"
-      "vial"
       "wireshark-app"
       "zoom"
       "shottr"
