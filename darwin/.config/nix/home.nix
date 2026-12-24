@@ -70,9 +70,6 @@ in
       # Cargo (rustup)
       fish_add_path $HOME/.cargo/bin
 
-      # LM Studio CLI
-      fish_add_path $HOME/.lmstudio/bin
-
       # Android SDK
       fish_add_path $HOME/Library/Android/sdk/platform-tools
 
