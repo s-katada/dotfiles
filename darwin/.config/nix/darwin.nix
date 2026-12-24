@@ -29,7 +29,6 @@
       "android-studio"
       "arduino-ide"
       "bambu-studio"
-      "chromedriver"
       "claude"
       # 本体が自己更新するため、バージョン固定の claude-code cask ではなく
       # @latest を使う（stable cask とは同時インストール不可で衝突する）
